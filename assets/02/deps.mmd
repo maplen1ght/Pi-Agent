@@ -1,0 +1,75 @@
+%% Pi Agent 子模块层级与依赖关系图
+%% 箭头方向统一为「使用方 → 被依赖方」
+%% 依据：packages/*/package.json 的 dependencies 字段 + 各包 src 下实际 import 交叉核对
+%% 分层规则：层号 = 该模块到叶子节点（不依赖任何 pi 包者）的最长依赖路径长度
+
+flowchart LR
+  subgraph L0["L0 契约层（depth 0）"]
+    direction TB
+    telemetry["telemetry<br/>@earendil-works/pi-telemetry"]
+    schema["schema<br/>@earendil-works/pi-schema"]
+  end
+
+  subgraph L1["L1 能力与协议层（depth 1）"]
+    direction TB
+    chord["chord<br/>@earendil-works/chord"]
+    tui["tui<br/>@earendil-works/pi-tui"]
+    codemode["codemode<br/>@earendil-works/pi-codemode"]
+    mcp["mcp<br/>@earendil-works/pi-mcp"]
+    ai["ai<br/>@earendil-works/pi-ai"]
+  end
+
+  subgraph L2["L2 领域与编排层（depth 2）"]
+    direction TB
+    durable["durable<br/>@earendil-works/pi-durable"]
+    agent["agent<br/>@earendil-works/pi-agent-core"]
+  end
+
+  subgraph L3["L3 应用层（depth 3）"]
+    direction TB
+    env["env<br/>@earendil-works/pi-env"]
+    codingagent["coding-agent<br/>@earendil-works/pi-coding-agent"]
+  end
+
+  %% ---- 运行期直接依赖（实线） ----
+  chord --> schema
+  chord --> telemetry
+
+  ai --> schema
+  ai --> telemetry
+
+  durable --> chord
+  durable --> ai
+  durable --> codemode
+  durable --> schema
+  durable --> telemetry
+
+  env --> chord
+  env --> durable
+
+  agent --> ai
+  agent --> schema
+
+  codingagent --> agent
+  codingagent --> ai
+  codingagent --> codemode
+  codingagent --> mcp
+  codingagent --> tui
+
+  %% ---- 仅开发期依赖（虚线，不参与产品运行） ----
+  evals["evals<br/>@earendil-works/pi-evals"]
+  evals -. devDependency .-> ai
+  evals -. devDependency .-> codingagent
+
+  %% ---- 样式 ----
+  classDef l0 fill:#e8f1ff,stroke:#2563eb,stroke-width:2px,color:#0b2447
+  classDef l1 fill:#eafaf1,stroke:#16a34a,stroke-width:2px,color:#0b3d24
+  classDef l2 fill:#fff7e6,stroke:#d97706,stroke-width:2px,color:#4a2c05
+  classDef l3 fill:#fdeaf1,stroke:#db2777,stroke-width:2px,color:#4a0f28
+  classDef dev fill:#f4f4f5,stroke:#a1a1aa,stroke-dasharray:4 3,color:#3f3f46
+
+  class telemetry,schema l0
+  class chord,tui,codemode,mcp,ai l1
+  class durable,agent l2
+  class env,codingagent l3
+  class evals dev
