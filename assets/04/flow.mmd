@@ -1,0 +1,20 @@
+graph LR
+  U["用户输入指令"] --> CA
+  subgraph CA["coding-agent（CLI 产品层）"]
+    TUI["终端交互界面 TUI"] --> LOOPIN["装配上下文与工具集"]
+  end
+  LOOPIN --> AG
+  subgraph AG["agent（编排层 agent-loop.ts）"]
+    REQ["第 413 行：请求模型<br/>[P4] Agent 即将请求模型"] --> LOOPCHK{"回复含 toolCall？"}
+    LOOPCHK -- "否" --> DONE["结束本轮，返回回复"]
+    LOOPCHK -- "是" --> EXEC["executeToolCalls 执行工具<br/>第 279 / 835 行"]
+    EXEC --> PUSH["结果写回上下文<br/>第 284 行 [P4] 工具结果已加入上下文"]
+    PUSH --> REQ
+  end
+  REQ --> AI
+  subgraph AI["ai（协议层）"]
+    PROV["provider 适配 / 鉴权 / 流式响应"]
+  end
+  PROV --> REMOTE["远程模型服务<br/>（deepseek-v4-pro）"]
+  REMOTE -. "流式返回 assistant 消息" .-> REQ
+  DONE --> TUI2["界面渲染最终回复"]
