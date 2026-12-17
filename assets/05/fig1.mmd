@@ -1,0 +1,24 @@
+sequenceDiagram
+    autonumber
+    actor U as 用户
+    participant UI as 交互与会话层
+    participant A as Agent 执行层
+    participant M as 模型请求层
+    participant R as read 工具
+
+    U->>UI: 输入问题并回车（editor.onSubmit，interactive-mode.ts:3325）
+    UI->>A: session.prompt(text)（1296）→ _startRun（agent-session.ts:1956）→ Agent.prompt()（agent.ts:382）
+    A->>A: runAgentLoop → runLoop（agent-loop.ts:111/172）
+    A->>M: 第 1 次 streamFunction()（agent-loop.ts:414）
+    M->>M: streamSimple（compat.ts:278）→ deepseek provider → openai-completions<br/>POST https://api.deepseek.com/chat/completions（SSE 流式）
+    M-->>A: AssistantMessage（toolCall：read）
+    A-->>UI: emit message_update / message_end<br/>session.subscribe → handleEvent（3526/3531）<br/>message_update:3649 / message_end:3685
+    A->>R: tool.execute()（executePreparedToolCall，agent-loop.ts:837）
+    R->>R: read.ts:301 默认 createReadStream → selectLinesFromStream（142）<br/>readLocalFileChunks（81）→ fsOpen + handle.createReadStream（流式，非 readFile 缓冲区）
+    R-->>A: ToolResult（handoff.txt 两行文本）
+    A->>A: currentContext.messages.push(result)（agent-loop.ts:284）→ hasMoreToolCalls=true，继续循环
+    A->>M: 第 2 次 streamFunction()（agent-loop.ts:414，上下文含 toolResult）
+    M->>M: POST /chat/completions（第二次请求）
+    M-->>A: AssistantMessage（最终文本回复）
+    A-->>UI: emit message_update / message_end
+    UI-->>U: 显示最终回复（message_end:3685 → updateContent）

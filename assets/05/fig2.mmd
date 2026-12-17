@@ -1,0 +1,27 @@
+flowchart TB
+    S(["A 阶段已结束<br/>Pi 已读到并回答了启动命令"]) --> C{"下一步操作"}
+
+    subgraph LEFT["恢复旧会话：退出后 node dist/cli.js -c"]
+        direction TB
+        L1["main.ts:479-481 解析 -c<br/>SessionManager.continueRecent()<br/>session-manager.ts:1811"]
+        L1 --> L2["打开 A 阶段保存的会话文件<br/>~/.pi/agent/sessions/&lt;cwd&gt;/*.jsonl"]
+        L2 --> L3["从文件恢复历史消息<br/>用户提问、read 调用、工具结果、A 的回复"]
+        L3 --> L4["用户输入：起草 README 的启动说明"]
+        L4 --> L5["session.prompt() → Agent.prompt() → runAgentLoop<br/>上下文 = 恢复的历史消息 + 本次提问"]
+        L5 --> L6["请求模型：历史消息 + 本次提问"]
+        L6 --> L7["回复包含完整启动命令，未调用工具"]
+    end
+
+    subgraph RIGHT["新建会话：/new"]
+        direction TB
+        R1["interactive-mode.ts:7117 handleClearCommand()<br/>→ runtimeHost.newSession()"]
+        R1 --> R2["agent-session-runtime.ts:226 newSession()<br/>SessionManager.create() 新建空会话"]
+        R2 --> R3["聊天历史为空<br/>没有 A 阶段的任何消息"]
+        R3 --> R4["用户输入完全相同的提问"]
+        R4 --> R5["session.prompt() → Agent.prompt() → runAgentLoop<br/>上下文 = 本次提问"]
+        R5 --> R6["请求模型：仅本次提问"]
+        R6 --> R7["回复没有启动命令信息，未调用工具"]
+    end
+
+    C -->|"-c 重新启动"| L1
+    C -->|"/new"| R1
