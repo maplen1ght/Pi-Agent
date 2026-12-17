@@ -48,8 +48,6 @@ node .\packages\coding-agent\dist\cli.js --tui-mode regular
 
 ![图1 单轮工具调用的代码级时序图](../assets/05/fig1.png)
 
-图源（可编辑）：[`assets/05/fig1.mmd`](../assets/05/fig1.mmd)；矢量版：[`assets/05/fig1.svg`](../assets/05/fig1.svg)。
-
 ### 5. 源码依据与调用路径说明
 
 | 步骤 | 源码位置 | 说明 |
@@ -140,15 +138,3 @@ node .\packages\coding-agent\dist\cli.js -c
 两条分支都从「A 阶段已结束，Pi 已经读到并回答了启动命令」开始，说明两种情况下 Pi 会把哪些聊天消息发给模型。
 
 ![图2 恢复旧会话与新建会话的对照图](../assets/05/fig2.png)
-
-图源（可编辑）：[`assets/05/fig2.mmd`](../assets/05/fig2.mmd)；矢量版：[`assets/05/fig2.svg`](../assets/05/fig2.svg)。
-
----
-
-## 提交信息
-
-- 实验报告：`reports/practice-05.md`
-- 图 1：`assets/05/fig1.png`（源文件 `assets/05/fig1.mmd`、`assets/05/fig1.svg`）
-- 图 2：`assets/05/fig2.png`（源文件 `assets/05/fig2.mmd`、`assets/05/fig2.svg`）
-- 运行截图：`assets/05/S1-A-ask.png`、`S2-resume.png`、`S3-B2-question.png`、`S4-B3-new-session.png`
-- Issue 名称：`实践课5：Pi Agent工具调用与会话恢复 [姓名拼音]`
